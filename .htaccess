@@ -1,0 +1,49 @@
+# ============================================================
+#  BarMS Pro — .htaccess
+# ============================================================
+
+# PHP version (use 8.1 or 8.2 on cPanel)
+# AddHandler application/x-httpd-php81 .php
+
+# ── Security headers ──────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ── Block direct access to hidden files ───────────────────────
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to config directory
+    RewriteRule ^config/ - [F,L]
+
+    # Block direct access to pages/ fragments (they're PHP includes, not standalone)
+    RewriteRule ^pages/ - [F,L]
+
+    # Allow api/ and assets/ through
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^api/ - [L]
+</IfModule>
+
+# ── Default document ──────────────────────────────────────────
+DirectoryIndex index.php
+
+# ── Disable directory listing ─────────────────────────────────
+Options -Indexes
+
+# ── Cache static assets ───────────────────────────────────────
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                "access plus 1 week"
+    ExpiresByType application/javascript  "access plus 1 week"
+    ExpiresByType image/png               "access plus 1 month"
+    ExpiresByType image/jpeg              "access plus 1 month"
+</IfModule>

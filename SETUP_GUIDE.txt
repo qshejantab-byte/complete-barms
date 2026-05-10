@@ -1,0 +1,191 @@
+# BarMS Pro — Setup Guide
+# XAMPP (Local Testing) + cPanel (Live Hosting)
+============================================================
+
+## FOLDER STRUCTURE (what you deploy)
+
+    barms/                  ← root folder
+    ├── index.html          ← the system UI
+    ├── .htaccess           ← security rules
+    ├── database.sql        ← run this ONCE to create the DB
+    ├── config/
+    │   └── db.php          ← database credentials (edit this!)
+    └── api/
+        ├── auth.php
+        ├── products.php
+        ├── sales.php
+        ├── stock.php
+        ├── expenses.php
+        ├── kitchen.php
+        ├── employees.php
+        └── misc.php
+
+============================================================
+## PART 1 — XAMPP (LOCAL TESTING)
+============================================================
+
+### Step 1 — Install XAMPP
+Download from: https://www.apachefriends.org
+Install with Apache + MySQL selected.
+
+### Step 2 — Copy the files
+Place the entire barms/ folder inside:
+    C:\xampp\htdocs\barms\
+
+### Step 3 — Edit config/db.php
+Open config/db.php and set:
+    define('DB_HOST', 'localhost');
+    define('DB_USER', 'root');
+    define('DB_PASS', '');          ← blank on XAMPP by default
+    define('DB_NAME', 'barms_db');
+
+### Step 4 — Create the database
+1. Open XAMPP Control Panel → Start Apache + MySQL
+2. Click "Admin" next to MySQL (opens phpMyAdmin)
+3. Click "New" in the left sidebar
+4. Database name: barms_db → click Create
+5. Click the "Import" tab
+6. Click "Choose File" → select database.sql
+7. Click "Go" at the bottom
+Done! You should see all 15 tables created.
+
+### Step 5 — Test the system
+Open your browser and go to:
+    http://localhost/barms/
+
+Login with:
+    Username: owner
+    Password: system123
+
+⚠️  IMPORTANT: Change the password immediately after first login!
+
+============================================================
+## PART 2 — cPANEL (LIVE HOSTING)
+============================================================
+
+### Step 1 — Create the database in cPanel
+1. Log into your cPanel account
+2. Go to "MySQL Databases"
+3. Under "Create New Database":
+   - Database name: barms_db  (will become: youraccount_barms_db)
+   - Click "Create Database"
+4. Under "MySQL Users" → Create new user:
+   - Username: barmsuser  (becomes: youraccount_barmsuser)
+   - Password: (choose a strong password)
+   - Click "Create User"
+5. Under "Add User to Database":
+   - Select the user and database you just created
+   - Click "Add" → grant ALL PRIVILEGES → "Make Changes"
+
+### Step 2 — Import the database
+1. In cPanel → go to "phpMyAdmin"
+2. Click on your database (youraccount_barms_db) in the left panel
+3. Click the "Import" tab
+4. Upload database.sql → click "Go"
+
+### Step 3 — Update config/db.php
+Edit config/db.php on your computer:
+    define('DB_HOST', 'localhost');
+    define('DB_USER', 'youraccount_barmsuser');  ← full username from cPanel
+    define('DB_PASS', 'your_db_password');
+    define('DB_NAME', 'youraccount_barms_db');   ← full db name from cPanel
+    define('SESSION_SECRET', 'put_something_random_here_2024');
+
+### Step 4 — Upload files to cPanel
+Option A — File Manager (easy):
+1. cPanel → File Manager
+2. Navigate to: public_html/  (or create a subfolder: public_html/barms/)
+3. Click "Upload" and upload all files maintaining the folder structure:
+   - index.html
+   - .htaccess
+   - config/db.php
+   - api/*.php
+
+Option B — FTP (recommended for large deployments):
+Use FileZilla or WinSCP with your cPanel FTP credentials.
+Upload to: /public_html/  or /public_html/barms/
+
+### Step 5 — Set PHP version (if needed)
+In cPanel → "MultiPHP Manager" or "Select PHP Version":
+Select PHP 8.1 or 8.2 for your domain.
+
+### Step 6 — Test live
+Visit your domain: https://yourdomain.com
+Or subdomain: https://barms.yourdomain.com
+
+Login: owner / system123
+→ Change password immediately!
+
+============================================================
+## PART 3 — MULTI-CLIENT SUBDOMAIN SETUP
+============================================================
+For each new client (e.g. Chez Patrick):
+
+1. cPanel → "Subdomains"
+   - Subdomain: chezpatrick
+   - Domain: barms.rw
+   - Document Root: /public_html/chezpatrick/
+   - Click Create
+
+2. Upload all BarMS files to: /public_html/chezpatrick/
+
+3. Create a new database for this client:
+   - Database: youraccount_chezpatrick_db
+   - Import database.sql into it
+
+4. Edit config/db.php for this client:
+   define('DB_NAME', 'youraccount_chezpatrick_db');
+
+5. Done! Client accesses: https://chezpatrick.barms.rw
+
+Repeat for every new client. Each gets their own:
+✓ Subdomain
+✓ Database (isolated data)
+✓ Login credentials
+
+============================================================
+## DEFAULT LOGIN CREDENTIALS
+============================================================
+
+Owner:      username: owner      password: system123
+Manager:    (add via Settings → Users)
+Bartender:  (add via Settings → Users)
+
+⚠️  ALWAYS change the owner password on first login!
+⚠️  NEVER share database credentials with clients!
+
+============================================================
+## TROUBLESHOOTING
+============================================================
+
+Problem: "Database connection failed"
+Fix: Check DB_HOST, DB_USER, DB_PASS, DB_NAME in config/db.php
+
+Problem: "Not authenticated" errors
+Fix: Make sure PHP sessions are enabled. Check PHP version ≥ 7.4
+
+Problem: API returns HTML instead of JSON
+Fix: Check that the api/ files have correct PHP syntax.
+     Check PHP error logs in cPanel → "Error Log"
+
+Problem: White page / blank screen
+Fix: Enable PHP errors temporarily in config/db.php:
+     Add at top: ini_set('display_errors', 1); error_reporting(E_ALL);
+
+Problem: .htaccess not working
+Fix: Make sure mod_rewrite is enabled (XAMPP: Apache config → uncomment mod_rewrite)
+
+============================================================
+## SECURITY CHECKLIST (before going live)
+============================================================
+
+[ ] Change default owner password (system123)
+[ ] Set a unique SESSION_SECRET in config/db.php
+[ ] Make sure config/ folder is not web-accessible (test: visit /config/db.php — should get 403)
+[ ] Use HTTPS (cPanel → SSL/TLS → Let's Encrypt — FREE)
+[ ] Set up regular MySQL backups (cPanel → "Backup Wizard")
+[ ] Keep PHP updated to 8.1+
+
+============================================================
+Need help? Contact: info@barms.rw | WhatsApp: +250 7XX XXX XXX
+============================================================

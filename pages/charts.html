@@ -1,0 +1,32 @@
+        <div class="page" id="page-charts">
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px">📊 <span data-i18n="monthlyRevenueBar">Monthly Revenue
+                  (Bar Chart)</span></div>
+              <div id="barCanvas" style="width:100%;"></div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px">🥧 <span data-i18n="revenueByCatPie">Revenue by
+                  Category (Pie)</span></div>
+              <div style="display:flex;align-items:center;gap:24px;justify-content:center;flex-wrap:wrap">
+                <canvas id="pieCanvas" width="200" height="200" style="flex-shrink:0;max-width:200px"></canvas>
+                <div id="pieLegend" style="flex:1;min-width:130px;max-width:200px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="card-title">📈 <span data-i18n="revenueVsProfit">Revenue vs Profit — Last 6 Months (Line
+                  Chart)</span></div>
+              <div style="display:flex;gap:12px;font-size:12px">
+                <span style="display:flex;align-items:center;gap:5px"><span
+                    style="width:14px;height:14px;background:#C8931A;border-radius:2px;display:inline-block"></span>Revenue</span>
+                <span style="display:flex;align-items:center;gap:5px"><span
+                    style="width:14px;height:14px;background:#0EA875;border-radius:2px;display:inline-block"></span>Profit</span>
+              </div>
+            </div>
+            <div id="lineCanvas" style="width:100%;"></div>
+          </div>
+        </div>
+
+        <!-- EMPLOYEES -->

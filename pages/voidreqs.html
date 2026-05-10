@@ -1,0 +1,57 @@
+        <div class="page" id="page-voidreqs">
+          <div class="tabs">
+            <div class="tab active" onclick="showVoidTab('sales',this)" data-i18n="saleVoidTab"><span
+                data-i18n="saleVoidRequests">🛒 Sale Void Requests</span></div>
+            <div class="tab" onclick="showVoidTab('expenses',this)" data-i18n="expVoidTab"><span
+                data-i18n="expVoidRequests">💸 Expense Void Requests</span></div>
+          </div>
+          <div id="voidTab-sales">
+            <div class="card" id="voidSalesPanel">
+              <div class="card-header">
+                <div class="card-title">🛒 <span data-i18n="saleVoidRequests">Sale Void Requests</span></div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="sale">Sale</th>
+                      <th data-i18n="product">Product</th>
+                      <th data-i18n="amount">Amount</th>
+                      <th data-i18n="requestedBy">Requested By</th>
+                      <th data-i18n="reason">Reason</th>
+                      <th data-i18n="date">Date</th>
+                      <th data-i18n="status">Status</th>
+                      <th data-i18n="action">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="voidSalesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div id="voidTab-expenses" style="display:none">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">💸 <span data-i18n="expVoidRequests">Expense Void Requests</span></div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="expense">Expense</th>
+                      <th data-i18n="amount">Amount</th>
+                      <th data-i18n="requestedBy">Requested By</th>
+                      <th data-i18n="reason">Reason</th>
+                      <th data-i18n="date">Date</th>
+                      <th data-i18n="status">Status</th>
+                      <th data-i18n="action">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="voidExpBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUDIT LOG -->

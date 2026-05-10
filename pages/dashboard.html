@@ -1,0 +1,68 @@
+        <div class="page active" id="page-dashboard">
+          <div class="kpi-grid" id="kpiRow1"></div>
+          <div class="kpi-grid" id="kpiRow2"></div>
+          <div class="card" id="cashFlowCard" style="margin-bottom:16px">
+            <div class="card-header">
+              <div>
+                <div class="card-title">💰 <span data-i18n="cashFlowTitle">Today's Cash Flow</span></div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px" data-i18n="cashFlowSub">Money In vs Money
+                  Out — real-time snapshot</div>
+              </div>
+              <span class="badge badge-blue" id="cashFlowStatus"></span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px" id="cashFlowGrid"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">📊 <span data-i18n="monthlySalesTitle">Monthly Sales — Last 6 Months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrap" id="monthlyChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">⚠️ <span data-i18n="lowStockAlerts">Low Stock Alerts</span></div><span
+                  class="badge badge-red" id="lowStockCount">0</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="product">Product</th>
+                      <th data-i18n="stock">Stock</th>
+                      <th data-i18n="alert">Alert</th>
+                      <th data-i18n="status">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lowStockBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="todaySalesCard">
+            <div class="card-header">
+              <div class="card-title">🛒 <span data-i18n="todaySalesActivity">Today's Sales Activity</span></div>
+              <span class="badge badge-green" id="todayTxCount">0</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="time">Time</th>
+                    <th data-i18n="product">Product</th>
+                    <th data-i18n="qty">Qty</th>
+                    <th data-i18n="unitPrice">Unit Price</th>
+                    <th data-i18n="total">Total</th>
+                    <th data-i18n="soldBy">Sold By</th>
+                  </tr>
+                </thead>
+                <tbody id="todaySalesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SALES -->
