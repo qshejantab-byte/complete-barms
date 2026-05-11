@@ -5,11 +5,29 @@
 # PHP version (use 8.1 or 8.2 on cPanel)
 # AddHandler application/x-httpd-php81 .php
 
+# ── Task 7: Force HTTPS — redirect all HTTP to HTTPS ──────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} !^localhost$
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
 # ── Security headers ──────────────────────────────────────────
 <IfModule mod_headers.c>
     Header set X-Frame-Options "SAMEORIGIN"
     Header set X-Content-Type-Options "nosniff"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-XSS-Protection "1; mode=block"
+    # Task 18: Content Security Policy
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' cdnjs.cloudflare.com 'unsafe-inline'; style-src 'self' fonts.googleapis.com 'unsafe-inline'; font-src fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'"
+</IfModule>
+
+# ── Task 18: Gzip compression ─────────────────────────────────
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE application/manifest+json text/plain
 </IfModule>
 
 # ── Block direct access to hidden files ───────────────────────
@@ -46,4 +64,5 @@ Options -Indexes
     ExpiresByType application/javascript  "access plus 1 week"
     ExpiresByType image/png               "access plus 1 month"
     ExpiresByType image/jpeg              "access plus 1 month"
+    ExpiresByType application/manifest+json "access plus 1 day"
 </IfModule>

@@ -27,11 +27,15 @@ if ($action === 'login') {
     $stmt->execute([$username]);
     $user = $stmt->fetch();
 
-    // Support both MD5 and bcrypt passwords
+    // Support both MD5 (legacy) and bcrypt passwords
+    // Auto-upgrade MD5 to bcrypt on successful login
     $validPassword = false;
     if ($user) {
-        if ($user['password'] === md5($password)) {
+        if (strlen($user['password']) === 32 && $user['password'] === md5($password)) {
+            // Legacy MD5 — valid, but upgrade to bcrypt immediately
             $validPassword = true;
+            $db->prepare('UPDATE users SET password = ? WHERE id = ?')
+               ->execute([password_hash($password, PASSWORD_BCRYPT), $user['id']]);
         } elseif (password_verify($password, $user['password'])) {
             $validPassword = true;
         }
@@ -113,16 +117,66 @@ if ($action === 'change_password') {
     $row  = $stmt->fetch();
 
     $valid = false;
-    if ($row['password'] === md5($current)) $valid = true;
+    if (strlen($row['password']) === 32 && $row['password'] === md5($current)) $valid = true;
     elseif (password_verify($current, $row['password'])) $valid = true;
 
     if (!$valid) jsonOut(['ok' => false, 'error' => 'Current password is wrong'], 401);
 
-    // Save as MD5
+    // Save as bcrypt (Task 2 — never MD5)
     $db->prepare('UPDATE users SET password = ? WHERE id = ?')
-       ->execute([md5($newPwd), $_SESSION['user_id']]);
+       ->execute([password_hash($newPwd, PASSWORD_BCRYPT), $_SESSION['user_id']]);
 
     jsonOut(['ok' => true]);
 }
 
+
+// ── GENERATE API TOKEN (Task 14) ──────────────────────────────
+// Called after login to get a long-lived token for service worker use
+if ($action === 'token') {
+    if (empty($_SESSION['user_id'])) {
+        // Also allow token generation via credentials (for first login)
+        $body     = json_decode(file_get_contents('php://input'), true);
+        $username = strtolower(trim($body['username'] ?? ''));
+        $password = $body['password'] ?? '';
+
+        if (!$username || !$password) {
+            jsonOut(['ok' => false, 'error' => 'Not authenticated'], 401);
+        }
+
+        $db   = getDB();
+        $stmt = $db->prepare('SELECT * FROM users WHERE username = ? AND active = 1 LIMIT 1');
+        $stmt->execute([$username]);
+        $user = $stmt->fetch();
+
+        $valid = false;
+        if ($user) {
+            if (strlen($user['password']) === 32 && $user['password'] === md5($password)) $valid = true;
+            elseif (password_verify($password, $user['password'])) $valid = true;
+        }
+        if (!$valid) jsonOut(['ok' => false, 'error' => 'Invalid credentials'], 401);
+        $userId = $user['id'];
+    } else {
+        $userId = $_SESSION['user_id'];
+        $db = getDB();
+    }
+
+    // Generate secure random token
+    $rawToken  = bin2hex(random_bytes(32)); // 64-char hex string
+    $tokenHash = hash('sha256', $rawToken);
+    $expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
+
+    // Delete any existing tokens for this user before inserting new one
+    $db->prepare('DELETE FROM api_tokens WHERE user_id = ?')->execute([$userId]);
+
+    $db->prepare('INSERT INTO api_tokens (user_id, token, expires_at) VALUES (?, ?, ?)')
+       ->execute([$userId, $tokenHash, $expiresAt]);
+
+    jsonOut([
+        'ok'        => true,
+        'token'     => $rawToken,
+        'expiresAt' => $expiresAt,
+    ]);
+}
+
 jsonOut(['ok' => false, 'error' => 'Unknown action'], 400);
+

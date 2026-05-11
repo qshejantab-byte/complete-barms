@@ -3,7 +3,26 @@
    Shared helpers: formatters, toast, confirm2,
    popup notifications, sounds, i18n DICT + t()
    LOAD FIRST — everything else depends on this
+
+   Task 17 — XSS Prevention:
+   Use esc() to sanitize ANY user-supplied string
+   before inserting into innerHTML. Never insert
+   raw user data (names, notes, descriptions) into
+   the DOM without escaping first.
 ═══════════════════════════════════════════════════ */
+
+// ── Task 17: HTML escape helper ───────────────────────────────
+// Wrap ALL user-supplied data in esc() before using in innerHTML
+// e.g. `<td>${esc(user.fullName)}</td>` not `<td>${user.fullName}</td>`
+function esc(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
 
 // ── FORMATTERS ────────────────────────────────────
 function fmtDate(d){return d.toISOString().split('T')[0]}
